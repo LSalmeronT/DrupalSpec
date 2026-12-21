@@ -25,14 +25,17 @@ replace coding standards checks and automated tests.
 
 ## Repository structure
 
-- [`openspec/config.yaml`](openspec/config.yaml): shared project guidance and
-  artifact-specific rules.
+- [`openspec/config.yaml`](openspec/config.yaml): the authoritative source of
+  detailed development guidance and artifact-specific rules.
 - `openspec/specs/<capability>/spec.md`: the current agreed requirements.
 - `openspec/changes/<change-name>/`: planning artifacts and requirement changes
   for work in progress.
 - `openspec/changes/archive/`: completed changes and their planning history.
-- [`.github/copilot-instructions.md`](.github/copilot-instructions.md): development
-  instructions for GitHub Copilot.
+- [`.github/copilot-instructions.md`](.github/copilot-instructions.md): a minimal
+  bridge directing GitHub Copilot to read and follow `AGENTS.md`.
+- [`AGENTS.md`](AGENTS.md): the shared instruction entry point and critical
+  reminders for coding assistants, directing them to the detailed OpenSpec
+  guidance, including for work outside OpenSpec workflows.
 
 Specification and change directories are populated as the project evolves.
 
@@ -48,9 +51,9 @@ Both paths use the same OpenSpec CLI and the
 
 ## Prerequisites
 
-You need Git, a supported coding assistant, and the OpenSpec CLI.
+You need Git, Docker, a supported coding assistant, and the OpenSpec CLI.
 
-For the npm installation, use Node.js 22.20.0 or later:
+For OpenSpec CLI npm installation, use Node.js 22.20.0 or later:
 
 ```bash
 npm install -g @fission-ai/openspec@latest
@@ -88,9 +91,12 @@ Update [`openspec/config.yaml`](openspec/config.yaml) with:
 - Supported Drupal core versions.
 - The project scope and any project-specific constraints.
 
-Keep [`.github/copilot-instructions.md`](.github/copilot-instructions.md) aligned
-with these decisions. The default guidance requires English project artifacts,
-Drupal coding standards, complete PHPDoc and JSDoc, and translation catalogs.
+Keep detailed rules in the configuration and shared entry instructions in
+[`AGENTS.md`](AGENTS.md). Retain
+[`.github/copilot-instructions.md`](.github/copilot-instructions.md) only as a
+bridge to that shared entry point, without duplicating its instructions. The
+default guidance requires English project artifacts, Drupal coding standards,
+complete PHPDoc and JSDoc, and translation catalogs.
 
 Every custom module or theme must include `translations/<machine_name>.pot`,
 even when it has no translatable strings yet. Update its catalog whenever its
@@ -101,18 +107,12 @@ synchronization checks.
 
 ### 3. Configure the coding assistant
 
-For GitHub Copilot with skills stored in the project:
-
-```bash
-openspec init --tools github-copilot --scope project
-```
+Follow the [coding assistant integrations](#coding-assistant-integrations)
+section to configure GitHub Copilot, Codex, or Claude Code.
 
 This fork already contains OpenSpec configuration. Use initialization to
-configure your assistant integration, not to discard the project's existing
+configure the selected integrations, not to discard the project's existing
 guidance. Review generated changes before committing them.
-
-For another supported assistant, run `openspec init` interactively and select
-the appropriate integration.
 
 Verify that OpenSpec recognizes the project:
 
@@ -170,14 +170,18 @@ Use the files in this base as references:
   it. Preserve its schema, project-specific rules, existing specifications, and
   active changes.
 - Merge the applicable instructions from
-  [`.github/copilot-instructions.md`](.github/copilot-instructions.md) into the
-  project's instructions. Create the file only if it does not already exist.
+  [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and
+  [`AGENTS.md`](AGENTS.md) into the project's corresponding instruction files.
+  Create each file only if it does not already exist, and preserve any
+  Claude-specific instructions when adding an import.
 - Add relevant parts of this guide to the existing README without replacing its
   installation, deployment, or maintenance instructions.
 
 Record the actual project type, supported Drupal versions, scope, and applicable
 constraints. Keep the Drupal coding standards, documentation, and translation
-catalog requirements aligned across the configuration and Copilot instructions.
+catalog requirements in the OpenSpec configuration, and make sure the assistant
+instructions direct the assistant to read and apply them instead of duplicating
+them. Preserve any additional instructions specific to the existing project.
 Do not copy this base's future project-specific specs, active changes, archive,
 or Git metadata into the existing project.
 
@@ -198,6 +202,8 @@ git diff
 
 If OpenSpec and the required assistant integration are already configured, skip
 initialization and just inspect the project with `openspec list --json`.
+For assistant-specific setup, see
+[coding assistant integrations](#coding-assistant-integrations).
 
 Review modified and newly generated files, resolve any conflicting guidance, and
 reload the assistant if needed. Keep the existing Drupal code, dependencies,
@@ -229,6 +235,100 @@ Check the custom modules and themes maintained by the project for missing or
 outdated `translations/<machine_name>.pot` files. Include any required catalog
 creation or synchronization in the adoption tasks; do not modify Drupal core or
 third-party extensions to satisfy this base's rules.
+
+## Coding assistant integrations
+
+The repository uses [`AGENTS.md`](AGENTS.md) as the shared instruction entry point
+for GitHub Copilot, Codex, and Claude Code. It directs assistants to read
+[`openspec/config.yaml`](openspec/config.yaml), including for work outside
+OpenSpec workflows. Copilot's instruction file is only a bridge to `AGENTS.md`.
+Keep detailed shared rules in the configuration.
+
+Instruction files do not install or authenticate the assistants and do not
+replace installing their OpenSpec skills. Install and sign in to your chosen
+assistant separately, then run its setup command below from the repository root.
+The `--scope project` option keeps skills in the repository so they can be
+versioned and shared.
+
+Before initialization in an existing project, save customized instruction files
+and legacy OpenSpec files: setup can migrate or remove older generated content.
+Review its changes and do not use `--force` to resolve conflicts.
+
+### GitHub Copilot
+
+- **Instruction entry point:**
+  [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
+- **Purpose:** give repository guidance to supported Copilot coding features,
+  including GitHub Copilot in VS Code, by directing them to the shared
+  [`AGENTS.md`](AGENTS.md).
+- **OpenSpec setup:**
+
+  ```bash
+  openspec init --tools github-copilot --scope project
+  ```
+
+Reload the editor or start a new assistant session if skills are not discovered.
+The Markdown link is a reference, not a guaranteed automatic import across all
+Copilot clients. Confirm that `AGENTS.md` and the shared configuration were read;
+attach them or explicitly request that the assistant read them if necessary.
+In chat, ask for a workflow by name, for example:
+
+```text
+Use openspec-propose to plan a change named add-editorial-workflow.
+```
+
+### OpenAI Codex
+
+- **Instruction entry point:** [`AGENTS.md`](AGENTS.md) at the repository root.
+- **Purpose:** provide project guidance to Codex; more specific instructions
+  may apply when working in directories with their own agent instruction files.
+- **OpenSpec setup:**
+
+  ```bash
+  openspec init --tools codex --scope project
+  ```
+
+Start a new Codex session in the project. Invoke the skill using Codex's syntax,
+or ask for it in plain language:
+
+```text
+$openspec-propose add-editorial-workflow
+```
+
+This is a chat instruction, not a shell command. See the
+[Codex instruction discovery guide](https://developers.openai.com/codex/guides/agents-md)
+for how repository and directory-level instructions are loaded.
+
+### Claude Code
+
+- **Instruction entry point:** [`AGENTS.md`](AGENTS.md) in compatible sessions.
+- **Purpose:** reuse the same shared guidance without maintaining a second
+  detailed rule set for Claude.
+- **OpenSpec setup:**
+
+  ```bash
+  openspec init --tools claude --scope project
+  ```
+
+Claude Code v2.1.277 and later can read `AGENTS.md` directly in supported
+sessions when no project `CLAUDE.md` or `CLAUDE.local.md` takes precedence.
+For older versions or sessions using `CLAUDE.md`, create that file at the
+repository root or add this import to an existing root-level `CLAUDE.md`,
+preserving its other instructions:
+
+```text
+@AGENTS.md
+```
+
+Start a new Claude Code session and invoke the workflow in chat:
+
+```text
+/openspec-propose add-editorial-workflow
+```
+
+See [Claude Code's instruction loading rules](https://code.claude.com/docs/en/memory#agents-md)
+for supported sessions and settings. This integration is for Claude Code, not
+automatic repository instruction loading in the Claude web application.
 
 ## Working on a change
 

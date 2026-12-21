@@ -9,6 +9,8 @@ context: |
     and scope when adapting this base to a specific project.
   - Apply the following guidance to the components involved; do not
     introduce module-, theme-, or site-specific structures unless needed.
+  - These rules apply to all development activities, including work
+    outside OpenSpec workflows, code reviews, and documentation updates.
 
   # Language
   - English is the mandatory language for the entire project.
@@ -19,6 +21,8 @@ context: |
   - All source code identifiers MUST be in English.
   - All user-facing strings MUST be written in English and use
     Drupal's translation APIs where applicable.
+  - Use descriptive, consistent English naming; introduce other languages
+    into project artifacts only when explicitly required for localization.
 
   # Translation catalogs
   - Every custom module or theme MUST contain a translations directory
@@ -32,6 +36,8 @@ context: |
     the corresponding POT file as part of the same implementation.
   - Keep catalogs scoped to their owning module or theme; do not include
     strings belonging to Drupal core or third-party dependencies.
+  - Verify that affected POT files cover all current translatable strings
+    in their owning module or theme and contain no stale entries.
   - All future OpenSpec changes MUST preserve this requirement and keep
     affected POT files synchronized with their source strings.
 
@@ -50,8 +56,14 @@ context: |
   - Maintain compatibility with Drupal 10 and later supported
     versions unless requirements explicitly restrict support.
   - Use PHP type declarations where compatible with Drupal APIs.
+  - Follow PSR-4 autoloading and Drupal namespace requirements.
   - Respect Drupal's security, access control, caching,
     configuration, and translation mechanisms.
+  - Official references:
+    https://www.drupal.org/docs/develop/standards
+    https://www.drupal.org/docs/develop/standards/php
+    https://www.drupal.org/docs/develop/standards/javascript
+    https://www.drupal.org/docs/develop/standards/documenting-your-project
 
   # PHPDoc requirements
   - Complete PHPDoc documentation is MANDATORY for all applicable
@@ -63,6 +75,8 @@ context: |
     {@inheritdoc}, and other relevant annotations when required.
   - Document parameter types, return values, exceptions,
     side effects, and non-obvious behavior where applicable.
+  - Provide meaningful summaries and use Drupal's recommended
+    documentation conventions for overridden and inherited methods.
   - Avoid redundant annotations when Drupal standards recommend
     omitting them.
   - PHPDoc MUST always reflect the actual implementation.
@@ -80,10 +94,19 @@ context: |
   - Use appropriate @param, @returns, @throws, @type,
     and other relevant annotations.
   - Document Drupal behaviors and their lifecycle when used.
+  - Describe important side effects and non-obvious behavior.
   - Keep JSDoc synchronized with the implementation.
   - Update affected JSDoc whenever JavaScript behavior,
     signatures, or interfaces change.
   - Never leave outdated or misleading JSDoc.
+
+  # JavaScript development
+  - Use modern JavaScript supported by the target Drupal versions.
+  - Use Drupal behaviors for Drupal-rendered content and once() where
+    needed to prevent duplicate initialization.
+  - Avoid unnecessary jQuery dependencies.
+  - Define JavaScript dependencies through Drupal library definitions.
+  - Use Drupal's translation mechanisms for user-facing strings.
 
   # Architecture and code quality
   - Follow SOLID principles where appropriate.
@@ -93,11 +116,22 @@ context: |
     according to their intended purposes.
   - Prefer constructor dependency injection for services.
   - Use proper service definitions and factories when required.
+  - Define custom services in the appropriate *.services.yml files.
+  - Use constructor injection for services and appropriate factories or
+    container injection for plugins, controllers, and forms.
+  - Use interfaces for injected dependencies where appropriate and keep
+    service responsibilities clearly separated.
   - Avoid direct calls to \Drupal::service() and similar static
     service access when dependency injection is available.
   - Handle errors and exceptional conditions appropriately.
   - Validate inputs and enforce access permissions.
   - Respect Drupal cache metadata and cache invalidation.
+  - Use cache contexts, cache tags, and max-age correctly.
+  - Respect Drupal's entity and field APIs and render arrays.
+  - Use the Configuration API for deployable configuration and the State
+    API only for appropriate environment-specific state.
+  - Account for theme templates, libraries, assets, configuration, and
+    site-level dependencies where applicable.
   - Do not introduce unnecessary dependencies.
   - Preserve backward compatibility unless explicitly approved.
 
@@ -106,20 +140,25 @@ context: |
   - Validate and sanitize input using Drupal APIs.
   - Escape output appropriately.
   - Enforce permissions and entity access checks.
-  - Use Drupal's database abstraction layer.
-  - Never introduce SQL injection or XSS vulnerabilities.
+  - Explicitly configure entity query access checks where required.
+  - Use Drupal's database abstraction layer and parameterized queries.
+  - Protect against SQL injection, XSS, CSRF, and unauthorized access.
   - Never hardcode credentials or sensitive information.
+  - Do not expose confidential data in logs or error messages.
+  - Follow Drupal's file handling and private file system security practices.
 
   # Testing and validation
   - Use Drupal's recommended testing frameworks.
   - Add or update automated tests for relevant functionality.
   - Prefer Unit, Kernel, Functional, or FunctionalJavascript
     tests according to the behavior being tested.
+  - Cover relevant edge cases, permissions, validation, and error handling.
   - Use Drupal Coder and PHP_CodeSniffer to validate PHP code.
   - Use Drupal and DrupalPractice coding standards.
   - Use ESLint configured with Drupal's JavaScript standards.
   - Fix coding standard violations before completing a task.
   - Never claim that checks passed unless they were executed.
+  - Report validation failures and unavailable tools explicitly.
 
   # Documentation maintenance
   - Documentation is part of the implementation, not an
@@ -130,6 +169,27 @@ context: |
     README files, and OpenSpec specifications.
   - Document configuration changes, public APIs, installation
     requirements, and important architectural decisions.
+  - Create required PHPDoc and JSDoc together with new code, and update
+    affected documentation in the same change as the implementation.
+  - Update README files when installation, configuration, or usage changes.
+  - Avoid placeholder documentation and comments that repeat obvious code;
+    explain intent, contracts, constraints, and non-obvious behavior.
+
+  # OpenSpec workflow and completion
+  - Use OpenSpec for new features, significant changes, and architectural
+    modifications.
+  - Before implementation, review the existing code, relevant specifications,
+    approved designs, affected APIs and dependencies, and Drupal compatibility.
+  - Treat OpenSpec specifications as the source of truth for approved
+    functional requirements; resolve ambiguities or conflicts before coding.
+  - Keep specifications synchronized with the final implementation.
+  - Before completing work, verify the approved requirements, relevant tests,
+    coding standards, PHPDoc, JSDoc, documentation, and POT synchronization.
+  - Review security, permissions, caching, translations, and backward
+    compatibility; leave no known coding standard violations introduced
+    by the change unresolved.
+  - Report the implemented changes and actual verification results,
+    explicitly identifying any tests or checks that could not be run.
 
 rules:
   proposal:
