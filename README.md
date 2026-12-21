@@ -86,8 +86,9 @@ remaining terminal commands from the root of that checkout.
 
 Update [`openspec/config.yaml`](openspec/config.yaml) with:
 
-- The project type: custom module, custom theme, complete Drupal project, or a
-  combination.
+- The project type: custom module, custom theme, or complete Drupal project.
+  Classify a complete project as such even when it contains custom modules or
+  themes.
 - Supported Drupal core versions.
 - The project scope and any project-specific constraints.
 
@@ -159,45 +160,19 @@ Drupal site, work from its Git root, which may be above the Drupal document root
 such as `web/` or `docroot/`. For a standalone custom module or theme, use that
 component's repository root.
 
-### 2. Merge the reusable guidance
+### 2. Initialize OpenSpec and add the shared guidance
 
-Use the files in this base as references:
-
-- If the project has no OpenSpec root, do not create its directories or
-  configuration manually. Initialize it in step 3, then merge the relevant
-  guidance from this base into the generated `openspec/config.yaml`.
-- If an OpenSpec configuration already exists, merge the relevant guidance into
-  it. Preserve its schema, project-specific rules, existing specifications, and
-  active changes.
-- Merge the applicable instructions from
-  [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and
-  [`AGENTS.md`](AGENTS.md) into the project's corresponding instruction files.
-  Create each file only if it does not already exist, and preserve any
-  Claude-specific instructions when adding an import.
-- Add relevant parts of this guide to the existing README without replacing its
-  installation, deployment, or maintenance instructions.
-
-Record the actual project type, supported Drupal versions, scope, and applicable
-constraints. Keep the Drupal coding standards, documentation, and translation
-catalog requirements in the OpenSpec configuration, and make sure the assistant
-instructions direct the assistant to read and apply them instead of duplicating
-them. Preserve any additional instructions specific to the existing project.
-Do not copy this base's future project-specific specs, active changes, archive,
-or Git metadata into the existing project.
-
-### 3. Initialize the assistant integration
+These instructions assume the existing Drupal project has no OpenSpec files.
+Initialize OpenSpec from the project root selected in step 1; do not copy this
+base's OpenSpec directory or Git metadata into the project.
 
 Install the CLI as described in [Prerequisites](#prerequisites), if needed.
-Before initialization, back up customized assistant files and legacy OpenSpec
-instructions: initialization can migrate or remove older generated files.
+Before initialization, save any customized assistant instruction files.
+Initialization creates the OpenSpec scaffolding and may add or update generated
+assistant files.
 
-Run initialization from the project root selected in step 1. If this project has
-no OpenSpec root, initialization creates its scaffolding and configuration;
-adapt the generated `openspec/config.yaml` with the shared guidance from this
-base. If the project already uses OpenSpec, preserve its existing configuration
-and specifications.
-
-Select your assistant interactively, or use one of the explicit commands in
+Run initialization from the project root. Select your assistant interactively,
+or use one of the explicit commands in
 [coding assistant integrations](#coding-assistant-integrations):
 
 ```bash
@@ -207,17 +182,27 @@ git status --short
 git diff
 ```
 
-If OpenSpec and the required assistant integration are already configured, skip
-initialization and just inspect the project with `openspec list --json`.
-For assistant-specific setup, see
-[coding assistant integrations](#coding-assistant-integrations).
+The command creates `openspec/config.yaml`. Adapt it to record the actual
+project type (custom module, custom theme, or complete Drupal project),
+supported Drupal versions, scope, and project-specific constraints. Add the
+reusable Drupal standards, documentation, security, testing, and translation
+catalog guidance from this base's configuration; do not replace the generated
+configuration wholesale.
 
-Review modified and newly generated files, resolve any conflicting guidance, and
-reload the assistant if needed. Keep the existing Drupal code, dependencies,
-configuration, and test setup intact. Do not use `--force` to resolve integration
-conflicts.
+Add or merge the applicable content from this base's
+[`AGENTS.md`](AGENTS.md) and
+[`.github/copilot-instructions.md`](.github/copilot-instructions.md) into the
+project's assistant instruction files. Preserve any project-specific guidance
+already in those files, and keep the OpenSpec configuration as the source of
+detailed shared rules rather than duplicating them.
 
-### 4. Generate the initial specifications for an existing Drupal project
+Add the relevant parts of this guide to the project's README without replacing
+its installation, deployment, or maintenance instructions. Review all generated
+and modified files, resolve conflicting guidance, and reload the assistant if
+needed. Keep the existing Drupal code, dependencies, configuration, and test
+setup intact. Do not use `--force`.
+
+### 3. Generate the initial specifications for the existing Drupal project
 
 When adopting OpenSpec in an existing Drupal project, document its current
 behavior before planning new functionality. Open the OpenSpec project root as
@@ -247,7 +232,7 @@ Before starting, check whether `CONTEXT.md` already exists at the OpenSpec
 project root. Do not overwrite or delete a pre-existing file; resolve the name
 conflict first.
 
-#### 4.1 Create a temporary implementation context
+#### 3.1 Create a temporary implementation context
 
 Ask the assistant to inspect the selected Drupal project or component and write
 a comprehensive, factual implementation analysis to `CONTEXT.md` at the
@@ -298,7 +283,7 @@ unverified behavior or limitations.
 Review `CONTEXT.md` against the cited source. Correct factual errors and make
 sure important uncertainties remain clearly marked before continuing.
 
-#### 4.2 Analyze and approve the capability structure
+#### 3.2 Analyze and approve the capability structure
 
 Using the reviewed context as an index, ask the assistant to identify the
 existing capabilities within `TARGET_PATH`. It must still check the source code
@@ -346,19 +331,15 @@ or overlaps, resolve important questions, and explicitly approve the structure
 before asking the assistant to write specs. The context file may help locate
 source evidence, but it does not replace verification against the implementation.
 
-Before creating files, check whether specifications for any proposed capability
-already exist. Ask the assistant to update existing specifications instead of
-creating duplicates.
-
-#### 4.3 Create the approved specifications
+#### 3.3 Create the approved specifications
 
 Only after approving the proposed structure, ask the assistant to create the
 initial specification files directly under `openspec/specs/`:
 
 ```text
-Using the approved capability structure from the previous step, create or update
-the initial OpenSpec specification files under openspec/specs/. Create one
-spec.md file for each approved capability, using its approved directory path.
+Using the approved capability structure from the previous step, create the
+initial OpenSpec specification files under openspec/specs/. Create one spec.md
+file for each approved capability, using its approved directory path.
 
 Requirements:
 - Use the project-root CONTEXT.md as an analysis aid, but re-read and cite the
@@ -375,18 +356,18 @@ Requirements:
   confirmed by the implementation.
 - Do not invent behavior or silently turn assumptions into requirements. List
   anything that cannot be verified in your final report instead.
-- Create or edit files only under openspec/specs/. Do not modify application
-  code, OpenSpec configuration, change artifacts, or other files.
+- Create spec files only under openspec/specs/. Do not modify application code,
+  OpenSpec configuration, change artifacts, or other files.
 - Write all specification content in English.
 
 This is a documentation-only task. Preserve the project's existing behavior.
-Before finishing, report the files created or updated, any behavior that could
+Before finishing, report the files created, any behavior that could
 not be confirmed, and confirm that no files outside openspec/specs/ were changed.
 ```
 
 Creating these initial specs directly is appropriate because they record
 verified existing behavior; they do not propose a functional change. Review
-each new or updated file against its source evidence. `git diff` shows changes
+each generated spec against its source evidence. `git diff` shows changes
 to tracked files but not new untracked specs, so inspect their contents directly
 as well:
 
@@ -396,13 +377,12 @@ git status --short
 git diff -- openspec/specs
 ```
 
-#### 4.4 Remove the temporary context file
+#### 3.4 Remove the temporary context file
 
 After reviewing the generated specifications and confirming they pass
 validation, remove `CONTEXT.md` at the OpenSpec project root if and only if it
-was created during this workflow. Do not remove a file that existed before step
-4.1. The context is an analysis aid; the durable record of existing behavior is
-the reviewed `openspec/specs/` content.
+was created during this workflow. The context is an analysis aid; the reviewed
+`openspec/specs/` content is the durable record of existing behavior.
 
 Ask the assistant to remove only that temporary file, then verify the specs
 remain in place and the temporary file is gone:
@@ -438,9 +418,9 @@ assistant separately, then run its setup command below from the repository root.
 The `--scope project` option keeps skills in the repository so they can be
 versioned and shared.
 
-Before initialization in an existing project, save customized instruction files
-and legacy OpenSpec files: setup can migrate or remove older generated content.
-Review its changes and do not use `--force` to resolve conflicts.
+Before initialization in an existing project, save customized assistant
+instruction files. Review generated changes and do not use `--force` to resolve
+conflicts.
 
 ### GitHub Copilot
 

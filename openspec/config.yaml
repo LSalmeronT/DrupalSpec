@@ -194,8 +194,9 @@ context: |
 rules:
   proposal:
     - Write the entire proposal in English.
-    - State whether the change affects custom modules, custom themes,
-      site-level functionality, or a combination of these.
+    - Identify the project type (custom module, custom theme, or complete
+      Drupal project) and specify which components the change affects, such as
+      custom modules, custom themes, or site-level functionality.
     - Identify affected Drupal APIs, components, and integrations.
     - Identify compatibility, security, and backward-compatibility risks.
     - Include documentation and testing implications.
