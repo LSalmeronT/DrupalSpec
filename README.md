@@ -217,73 +217,140 @@ reload the assistant if needed. Keep the existing Drupal code, dependencies,
 configuration, and test setup intact. Do not use `--force` to resolve integration
 conflicts.
 
-### 4. Generate the initial specifications for an existing custom module
+### 4. Generate the initial specifications for an existing Drupal project
 
-When adopting OpenSpec in an existing custom module, document its current
+When adopting OpenSpec in an existing Drupal project, document its current
 behavior before planning new functionality. Open the OpenSpec project root as
 the workspace in an AI coding assistant that can inspect the repository. Use
 its **Agent** mode, or an equivalent mode that can read project files and create
 files when explicitly asked.
 
-For a standalone module repository, the OpenSpec project root is normally the
-module root, so set `MODULE_PATH` to `.` in the prompts below. If the module is
-inside a complete Drupal site or monorepo, keep the workspace at the repository
-root and set `MODULE_PATH` to the module's path relative to that root (for
-example, `web/modules/custom/example_module`). This keeps `openspec/specs/` at
-the same root used by the CLI and prevents the assistant from treating the
-entire site as the module.
+Set `TARGET_PATH` to the path, relative to the OpenSpec project root, that
+defines the analysis scope:
 
-Use the custom module's `README.md`, if present, as supporting context. The
-source code remains the source of truth. Keep analysis scoped to the custom
-module; do not treat Drupal core, contributed modules, dependencies, or
-generated files as part of its implementation. The prompts work with any
-compatible coding assistant.
+- Use `.` for a standalone custom module or theme repository, or for a complete
+  Drupal project when documenting the whole project.
+- In a Drupal site or monorepo, use a relative path such as
+  `web/modules/custom/example_module` or `web/themes/custom/example_theme` to
+  document one component.
 
-#### 4.1 Analyze and approve the capability structure
+Keep the workspace and OpenSpec root at the repository root. Store the temporary
+`CONTEXT.md` at this project root, alongside `openspec/`. Use the root
+`README.md` as supporting context; when `TARGET_PATH` is a subdirectory, also
+consult its `README.md` if present. In every case, source code is the source of
+truth. The prompts work with any compatible coding assistant.
 
-First ask the assistant to identify the module's existing capabilities without
-creating or modifying files:
+Run the following steps in order. Review the temporary context before deriving
+capabilities, approve the capability structure before generating specs, and
+remove the temporary context only after reviewing and validating the specs.
+Before starting, check whether `CONTEXT.md` already exists at the OpenSpec
+project root. Do not overwrite or delete a pre-existing file; resolve the name
+conflict first.
+
+#### 4.1 Create a temporary implementation context
+
+Ask the assistant to inspect the selected Drupal project or component and write
+a comprehensive, factual implementation analysis to `CONTEXT.md` at the
+OpenSpec project root. This temporary file helps organize the analysis; it is
+not an OpenSpec specification and should not be committed.
 
 ```text
-Analyze the existing custom Drupal module at MODULE_PATH in this workspace. Use
-MODULE_PATH/README.md, if present, and inspect the module's actual source code.
+Analyze the existing Drupal implementation within TARGET_PATH in this workspace
+and create a temporary CONTEXT.md at the OpenSpec project root.
 
-Identify its current functional capabilities and group them into cohesive
-domains suitable for separate OpenSpec specifications.
+Inspect first-party code, project-owned configuration, assets, tests, and
+documentation relevant to TARGET_PATH. Read the project-root README.md and, if
+TARGET_PATH is a subdirectory, its README.md when present. Exclude Drupal core,
+third-party code, vendor dependencies, generated code, and unrelated project
+areas from the analysis. Describe relevant integrations with dependencies
+without treating their internal implementation as project-owned behavior.
+
+The context document must:
+- Describe the project or component scope, boundaries, directory structure,
+  and major Drupal components.
+- Trace implemented behavior and important execution flows from entry points
+  to their effects. Cite source paths relative to the workspace root and the
+  relevant classes, functions, hooks, plugins, routes, themes, or services.
+- Identify integrations, dependencies, configuration, data and entity usage,
+  permissions and access checks, validation, error handling, side effects,
+  caching, translations, and user-facing behavior where present.
+- For themes, include relevant templates, libraries, assets, and rendering
+  behavior. For complete sites, include interactions between project-owned
+  custom components where they can be verified from the repository.
+- Summarize existing tests and the behavior they cover; do not treat missing
+  tests as proof that behavior does not exist.
+- Clearly distinguish behavior confirmed by code from documentation claims,
+  assumptions, and questions that cannot be resolved from the repository.
+- Treat source code as authoritative and README files as supporting context.
+- Be comprehensive but concise: describe behavior rather than copying source
+  code. Do not include secrets or sensitive values.
+- Be written in English.
+
+Do not propose improvements or refactoring. Do not modify application code or
+anything under openspec/. Create or modify only CONTEXT.md at the OpenSpec
+project root. If that file already exists, stop and ask before replacing or
+reusing it.
+
+After writing the context, report its path, the areas inspected, and any
+unverified behavior or limitations.
+```
+
+Review `CONTEXT.md` against the cited source. Correct factual errors and make
+sure important uncertainties remain clearly marked before continuing.
+
+#### 4.2 Analyze and approve the capability structure
+
+Using the reviewed context as an index, ask the assistant to identify the
+existing capabilities within `TARGET_PATH`. It must still check the source code
+and must not create or modify files during this step:
+
+```text
+Analyze the existing Drupal implementation within TARGET_PATH in this workspace.
+Use the project-root CONTEXT.md as an analysis aid and relevant README.md files
+as supporting documentation. Verify findings against the actual source code.
+
+Identify current functional capabilities and group them into cohesive domains
+suitable for separate OpenSpec specifications.
 
 Requirements:
-- Treat MODULE_PATH as the module root. Scope the analysis to files owned by
-  this custom module. Do not include Drupal core, contributed modules,
-  dependencies, generated code, or unrelated site features as module
-  capabilities.
-- Treat the module's source code as the source of truth. Use
-  MODULE_PATH/README.md and other project documentation only as supporting
-  context.
+- Scope the analysis to TARGET_PATH. If it is a component inside a larger site,
+  do not include unrelated site features as capabilities.
+- Treat project-owned source code as the source of truth. Do not treat Drupal
+  core, third-party modules, vendor dependencies, or generated code as
+  project-owned behavior.
 - Distinguish confirmed behavior from assumptions or behavior that cannot be
   verified.
 - Identify relevant business rules, routes, permissions and access checks,
-  input validation, configuration, translations, and error conditions.
-- For each proposed capability, cite paths relative to MODULE_PATH and relevant
-  functions, classes, hooks, plugins, or other symbols that demonstrate it.
+  input validation, configuration, translations, error conditions, and
+  component interactions where applicable.
+- For themes, include relevant template rendering, libraries, assets, and
+  front-end behavior. For complete sites, include cross-component behavior
+  only when supported by repository evidence.
+- For each proposed capability, cite paths relative to the workspace root and
+  relevant functions, classes, hooks, plugins, templates, or other symbols.
 - Group related behavior into the smallest practical set of cohesive
   specifications; avoid duplicate or overly broad capabilities.
 - Do not propose improvements, refactoring, or behavior that is not implemented.
 - Do not create, edit, or delete any files.
 
 Return a proposed directory structure with one
-openspec/specs/<capability>/spec.md per capability. For each, explain its scope
-and list the source evidence and any unresolved questions. The openspec/
-directory is at the workspace root, outside MODULE_PATH when MODULE_PATH is a
-subdirectory.
+openspec/specs/<capability>/spec.md per capability. For each, explain its scope,
+source evidence, and any unresolved questions. The openspec/ directory is at the
+OpenSpec project root.
 
 Wait for my approval before creating or modifying any files.
 ```
 
 Review the proposed capability boundaries and directory names. Correct omissions
 or overlaps, resolve important questions, and explicitly approve the structure
-before asking the assistant to write specs.
+before asking the assistant to write specs. The context file may help locate
+source evidence, but it does not replace verification against the implementation.
 
-#### 4.2 Create the approved specifications
+Before creating files, check whether specifications for any proposed capability
+already exist. Ask the assistant to update existing specifications instead of
+creating duplicates.
+
+#### 4.3 Create the approved specifications
 
 Only after approving the proposed structure, ask the assistant to create the
 initial specification files directly under `openspec/specs/`:
@@ -294,26 +361,25 @@ the initial OpenSpec specification files under openspec/specs/. Create one
 spec.md file for each approved capability, using its approved directory path.
 
 Requirements:
-- Treat MODULE_PATH as the module root and re-read the relevant source code
-  before documenting each capability.
-- Document only behavior currently implemented in this custom module. Treat
-  source code as authoritative and MODULE_PATH/README.md, if present, as
+- Use the project-root CONTEXT.md as an analysis aid, but re-read and cite the
+  relevant source code before documenting each capability.
+- Document only behavior currently implemented within TARGET_PATH. Treat
+  project-owned source code as authoritative and relevant README.md files as
   supporting context.
 - Follow the OpenSpec spec.md format: use a Requirements section, named
   Requirement headings, and named Scenario headings.
 - Write requirements as testable statements using SHALL. Write scenarios with
   explicit GIVEN, WHEN, and THEN conditions.
 - Cover relevant permissions and access checks, validation rules, configuration,
-  translations, and error conditions only when confirmed by the implementation.
+  translations, error conditions, and component interactions only when
+  confirmed by the implementation.
 - Do not invent behavior or silently turn assumptions into requirements. List
   anything that cannot be verified in your final report instead.
 - Create or edit files only under openspec/specs/. Do not modify application
   code, OpenSpec configuration, change artifacts, or other files.
 - Write all specification content in English.
-- If MODULE_PATH is a subdirectory of the workspace, do not create OpenSpec
-  files inside MODULE_PATH.
 
-This is a documentation-only task. Preserve the module's existing behavior.
+This is a documentation-only task. Preserve the project's existing behavior.
 Before finishing, report the files created or updated, any behavior that could
 not be confirmed, and confirm that no files outside openspec/specs/ were changed.
 ```
@@ -330,10 +396,23 @@ git status --short
 git diff -- openspec/specs
 ```
 
-If the project already has a specification for a capability, have the assistant
-review and update it instead of creating a duplicate. For an existing theme or a
-complete Drupal site, adapt the scope and prompts to the relevant project
-components, and document only behavior verified in their source.
+#### 4.4 Remove the temporary context file
+
+After reviewing the generated specifications and confirming they pass
+validation, remove `CONTEXT.md` at the OpenSpec project root if and only if it
+was created during this workflow. Do not remove a file that existed before step
+4.1. The context is an analysis aid; the durable record of existing behavior is
+the reviewed `openspec/specs/` content.
+
+Ask the assistant to remove only that temporary file, then verify the specs
+remain in place and the temporary file is gone:
+
+```text
+Remove the project-root CONTEXT.md only if it was created as the temporary
+context file in this workflow. Do not remove or modify any other file.
+Confirm that the temporary file is gone and the OpenSpec specification files
+remain unchanged.
+```
 
 You do not need to specify the entire application before using OpenSpec. Adopt
 it capability by capability, then use a separate change and the
