@@ -1,0 +1,179 @@
+schema: spec-driven
+
+context: |
+  # Project scope
+  - Treat this repository as a reusable base for Drupal development.
+  - Support custom modules, custom themes, and complete Drupal projects
+    without assuming a specific project type.
+  - Define the intended project type, supported Drupal core versions,
+    and scope when adapting this base to a specific project.
+  - Apply the following guidance to the components involved; do not
+    introduce module-, theme-, or site-specific structures unless needed.
+
+  # Language
+  - English is the mandatory language for the entire project.
+  - Use American English spelling consistently.
+  - All specifications, proposals, designs, tasks, documentation,
+    comments, commit messages, and technical explanations MUST
+    be written in English.
+  - All source code identifiers MUST be in English.
+  - All user-facing strings MUST be written in English and use
+    Drupal's translation APIs where applicable.
+
+  # Translation catalogs
+  - Every custom module or theme MUST contain a translations directory
+    with a <machine_name>.pot file, even if it has no translatable strings yet.
+  - Each POT file MUST include all translatable source strings defined
+    within its own module or theme, including PHP, JavaScript, Twig,
+    and Drupal YAML translation sources where applicable.
+  - Preserve translation contexts, plural forms, placeholders, and
+    source references when extracting strings.
+  - Whenever translatable strings are added, changed, or removed, update
+    the corresponding POT file as part of the same implementation.
+  - Keep catalogs scoped to their owning module or theme; do not include
+    strings belonging to Drupal core or third-party dependencies.
+  - All future OpenSpec changes MUST preserve this requirement and keep
+    affected POT files synchronized with their source strings.
+
+  # Drupal coding standards
+  - All code MUST comply with the official Drupal coding standards
+    applicable to the supported Drupal core versions.
+  - Follow Drupal standards for PHP, JavaScript, YAML, Twig,
+    CSS, naming conventions, and API documentation.
+  - Follow Drupal's recommended architecture and established
+    best practices for the modules, themes, or site-level components
+    being developed.
+  - Prefer Drupal core APIs over custom implementations.
+  - Use dependency injection instead of static service container
+    access wherever supported.
+  - Avoid deprecated Drupal APIs.
+  - Maintain compatibility with Drupal 10 and later supported
+    versions unless requirements explicitly restrict support.
+  - Use PHP type declarations where compatible with Drupal APIs.
+  - Respect Drupal's security, access control, caching,
+    configuration, and translation mechanisms.
+
+  # PHPDoc requirements
+  - Complete PHPDoc documentation is MANDATORY for all applicable
+    PHP elements.
+  - Document classes, interfaces, traits, methods, functions,
+    properties, constants, and hooks according to Drupal's
+    official API documentation standards.
+  - Include appropriate @param, @return, @throws, @var,
+    {@inheritdoc}, and other relevant annotations when required.
+  - Document parameter types, return values, exceptions,
+    side effects, and non-obvious behavior where applicable.
+  - Avoid redundant annotations when Drupal standards recommend
+    omitting them.
+  - PHPDoc MUST always reflect the actual implementation.
+  - Update affected PHPDoc whenever code behavior, signatures,
+    parameters, return values, or exceptions change.
+  - Never leave outdated, misleading, or incomplete PHPDoc.
+
+  # JSDoc requirements
+  - Complete JSDoc documentation is MANDATORY for all applicable
+    JavaScript elements.
+  - Follow Drupal's official JavaScript documentation
+    and coding standards.
+  - Document functions, methods, classes, parameters,
+    return values, and relevant events or callbacks.
+  - Use appropriate @param, @returns, @throws, @type,
+    and other relevant annotations.
+  - Document Drupal behaviors and their lifecycle when used.
+  - Keep JSDoc synchronized with the implementation.
+  - Update affected JSDoc whenever JavaScript behavior,
+    signatures, or interfaces change.
+  - Never leave outdated or misleading JSDoc.
+
+  # Architecture and code quality
+  - Follow SOLID principles where appropriate.
+  - Keep code modular, maintainable, and testable.
+  - Avoid unnecessary complexity and code duplication.
+  - Use Drupal services, plugins, hooks, and event subscribers
+    according to their intended purposes.
+  - Prefer constructor dependency injection for services.
+  - Use proper service definitions and factories when required.
+  - Avoid direct calls to \Drupal::service() and similar static
+    service access when dependency injection is available.
+  - Handle errors and exceptional conditions appropriately.
+  - Validate inputs and enforce access permissions.
+  - Respect Drupal cache metadata and cache invalidation.
+  - Do not introduce unnecessary dependencies.
+  - Preserve backward compatibility unless explicitly approved.
+
+  # Security
+  - Follow Drupal security best practices.
+  - Validate and sanitize input using Drupal APIs.
+  - Escape output appropriately.
+  - Enforce permissions and entity access checks.
+  - Use Drupal's database abstraction layer.
+  - Never introduce SQL injection or XSS vulnerabilities.
+  - Never hardcode credentials or sensitive information.
+
+  # Testing and validation
+  - Use Drupal's recommended testing frameworks.
+  - Add or update automated tests for relevant functionality.
+  - Prefer Unit, Kernel, Functional, or FunctionalJavascript
+    tests according to the behavior being tested.
+  - Use Drupal Coder and PHP_CodeSniffer to validate PHP code.
+  - Use Drupal and DrupalPractice coding standards.
+  - Use ESLint configured with Drupal's JavaScript standards.
+  - Fix coding standard violations before completing a task.
+  - Never claim that checks passed unless they were executed.
+
+  # Documentation maintenance
+  - Documentation is part of the implementation, not an
+    optional follow-up activity.
+  - Every code change MUST include corresponding documentation
+    updates whenever applicable.
+  - Maintain consistency between source code, PHPDoc, JSDoc,
+    README files, and OpenSpec specifications.
+  - Document configuration changes, public APIs, installation
+    requirements, and important architectural decisions.
+
+rules:
+  proposal:
+    - Write the entire proposal in English.
+    - State whether the change affects custom modules, custom themes,
+      site-level functionality, or a combination of these.
+    - Identify affected Drupal APIs, components, and integrations.
+    - Identify compatibility, security, and backward-compatibility risks.
+    - Include documentation and testing implications.
+
+  specs:
+    - Write all requirements and scenarios in English.
+    - Use clear, testable requirements and Given/When/Then scenarios.
+    - Specify relevant permissions, access control, and validation.
+    - Specify caching, translation, and configuration requirements when
+      applicable.
+    - For changes affecting translatable strings or creating modules or
+      themes, include testable requirements for the corresponding
+      translations/<machine_name>.pot files and their synchronization.
+    - Include documentation requirements for public APIs.
+
+  design:
+    - Write the technical design entirely in English.
+    - Follow Drupal architecture and coding standards.
+    - Identify services, plugins, hooks, routes, forms, and entities involved
+      when applicable.
+    - Identify theme templates, libraries, assets, configuration, and
+      site-level dependencies involved when applicable.
+    - Prefer dependency injection and Drupal core APIs.
+    - Identify required PHPDoc and JSDoc documentation.
+    - Describe testing strategy and compatibility considerations.
+    - Explain significant architectural decisions.
+
+  tasks:
+    - Write all tasks in English.
+    - Break implementation into small, verifiable tasks.
+    - Include PHPDoc and JSDoc updates in implementation tasks.
+    - Include relevant automated tests.
+    - Include coding standards validation.
+    - Include documentation updates where applicable.
+    - Include creation or updates of the corresponding
+      translations/<machine_name>.pot files when creating modules or
+      themes or adding, changing, or removing translatable strings.
+    - Verify that affected POT files cover all current translatable
+      strings in their owning module or theme and contain no stale entries.
+    - Do not mark tasks complete without verifying their results.
+skillsScope: project
