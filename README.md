@@ -155,44 +155,7 @@ Therefore, none of the following files or directories should already exist:
 - `.github/copilot-instructions.md`
 - `.agents/`
 
-### 2. Initialize OpenSpec and add the shared guidance
-
-Install the CLI as described in [Prerequisites](#prerequisites), if needed.
-
-Run initialization from the project root. Select your assistant interactively,
-or use one of the explicit commands in
-[coding assistant integrations](#coding-assistant-integrations):
-
-```bash
-openspec init --scope project
-openspec list --json
-git status --short
-git diff
-```
-
-Adapt `openspec/config.yaml` it to record the actual
-project type (custom module, custom theme, or complete Drupal project),
-supported Drupal versions, scope, and project-specific constraints. Add the
-reusable Drupal standards, documentation, security, testing, and translation
-catalog guidance from this base's configuration; do not replace the generated
-configuration wholesale.
-
-### 3. Generate the initial specifications for the existing Drupal project
-
-When adopting OpenSpec in an existing Drupal project, document its current
-behavior before planning new functionality. Open the OpenSpec project root as
-the workspace in an AI coding assistant that can inspect the repository. Use
-its **Agent** mode, or an equivalent mode that can read project files and create
-files when explicitly asked.
-
-Run the following steps in order. Review the temporary context before deriving
-capabilities, approve the capability structure before generating specs, and
-remove the temporary context only after reviewing and validating the specs.
-
-Before starting, make sure that no `CONTEXT.md` file exists in the project
-root.
-
-#### 3.1 Create a temporary implementation context
+### 2. Create a temporary implementation context
 
 Ask the assistant to inspect the selected Drupal project or component and write
 a comprehensive, factual implementation analysis to `CONTEXT.md` at the
@@ -242,7 +205,72 @@ unverified behavior or limitations.
 Review `CONTEXT.md` against the cited source. Correct factual errors and make
 sure important uncertainties remain clearly marked before continuing.
 
-#### 3.2 Analyze and approve the capability structure
+
+### 3. Initialize OpenSpec and add the shared guidance
+
+Install the CLI as described in [Prerequisites](#prerequisites), if needed.
+
+Run initialization from the project root. Select your assistant interactively,
+or use one of the explicit commands in
+[coding assistant integrations](#coding-assistant-integrations):
+
+```bash
+openspec init --scope project
+```
+
+### 4. Update openspec config based on temporary context
+
+Ask the assistant to adapt `openspec/config.yaml` using the reviewed
+`CONTEXT.md` and the implementation evidence it cites. The context document is
+an analysis aid, not a substitute for checking the source. Use this prompt:
+
+```text
+Update openspec/config.yaml for the existing Drupal project using the
+project-root CONTEXT.md as an analysis aid.
+
+Before editing, read the current openspec/config.yaml and verify relevant
+claims in CONTEXT.md against the project source and configuration. In
+particular, establish the project type (custom module, custom theme, or
+complete Drupal project), the components and boundaries in scope, supported
+Drupal core versions, and project-specific constraints. Do not infer
+unsupported versions or turn assumptions into facts. If important details
+cannot be verified, preserve that uncertainty and ask me before making
+decisions that would materially affect the configuration.
+
+Requirements:
+- Preserve the existing reusable Drupal guidance for coding standards,
+  architecture, security, testing, documentation, PHPDoc, JSDoc, and
+  translation catalogs. Do not replace the configuration wholesale.
+- Adapt only the project-specific scope, supported versions, and constraints
+  to facts verified from the existing implementation and its dependencies.
+- Keep applicable language and Drupal standards requirements intact.
+- Keep artifact-specific rules coherent with the project context and preserve
+  the OpenSpec schema and structure.
+- Write all configuration content in English.
+- Modify only openspec/config.yaml. Do not edit application files, README.md,
+  CONTEXT.md, specifications, or change artifacts.
+
+After editing, validate the YAML and report the project facts added or changed,
+the evidence used, any unresolved questions, and confirm that no other files
+were modified.
+```
+
+### 5. Generate the initial specifications for the existing Drupal project
+
+When adopting OpenSpec in an existing Drupal project, document its current
+behavior before planning new functionality. Open the OpenSpec project root as
+the workspace in an AI coding assistant that can inspect the repository. Use
+its **Agent** mode, or an equivalent mode that can read project files and create
+files when explicitly asked.
+
+Run the following steps in order. Review the temporary context before deriving
+capabilities, approve the capability structure before generating specs, and
+remove the temporary context only after reviewing and validating the specs.
+
+Before starting, make sure that no `CONTEXT.md` file exists in the project
+root.
+
+#### 5.1 Analyze and approve the capability structure
 
 Using the reviewed context as an index, ask the assistant to identify the
 existing capabilities. It must still check the source code
@@ -288,7 +316,7 @@ or overlaps, resolve important questions, and explicitly approve the structure
 before asking the assistant to write specs. The context file may help locate
 source evidence, but it does not replace verification against the implementation.
 
-#### 3.3 Create the approved specifications
+#### 5.2 Create the approved specifications
 
 Only after approving the proposed structure, ask the assistant to create the
 initial specification files directly under `openspec/specs/`:
@@ -334,7 +362,7 @@ git status --short
 git diff -- openspec/specs
 ```
 
-#### 3.4 Remove the temporary context file
+### 6 Remove the temporary context file
 
 After reviewing the generated specifications and confirming they pass
 validation, remove `CONTEXT.md` at the OpenSpec project root if and only if it

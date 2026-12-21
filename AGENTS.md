@@ -1,8 +1,5 @@
 # Coding Agent Instructions
 
-This repository is a reusable base for custom Drupal modules, custom themes, and
-complete Drupal projects. Do not assume a specific project type.
-
 ## Shared project guidance
 
 Before any development, review, or documentation task, read and apply
