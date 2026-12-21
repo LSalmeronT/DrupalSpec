@@ -51,7 +51,7 @@ Both paths use the same OpenSpec CLI and the
 
 ## Prerequisites
 
-You need Git, Docker, a supported coding assistant, and the OpenSpec CLI.
+You need Git, a supported coding assistant, and the OpenSpec CLI.
 
 For OpenSpec CLI npm installation, use Node.js 22.20.0 or later:
 
