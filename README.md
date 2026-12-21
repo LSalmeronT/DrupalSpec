@@ -3,11 +3,6 @@
 Reusable OpenSpec base for custom Drupal modules, custom themes, and complete
 Drupal projects.
 
-After forking this repository, adapt `openspec/config.yaml` to define the project
-type, supported Drupal core versions, and scope. Its shared guidance applies only
-to the components involved in the project; it does not require module-, theme-,
-or site-specific structures that are not needed.
-
 ## What is OpenSpec?
 
 [OpenSpec](https://openspec.dev/) is a spec-driven development tool that helps
@@ -19,9 +14,6 @@ Each change has its own proposal, requirements, technical design, and
 implementation tasks. Review these artifacts before implementation. Once the
 change is implemented and verified, archive it and merge its requirements into
 the main specifications.
-
-OpenSpec does not install Drupal, generate a complete Drupal application, or
-replace coding standards checks and automated tests.
 
 ## Repository structure
 
@@ -130,11 +122,6 @@ theme, or site setup before implementing it. Specify the intended directory
 layout, dependencies, supported Drupal versions, testing tools, and translation
 catalogs in that change.
 
-This repository is a planning and development base, not an installed Drupal
-site. A standalone module or theme may need a separate Drupal installation for
-testing; a complete site needs its own Drupal and Composer setup. Keep the
-fork's Git history and guidance when adding the required project files.
-
 Replace this README's generic introduction with project-specific installation
 and usage instructions as the implementation takes shape. Retain the OpenSpec
 workflow documentation where it remains useful.
@@ -144,32 +131,31 @@ workflow documentation where it remains useful.
 Do not fork this repository over an existing codebase or replace the project's
 Git history. Bring over the applicable guidance instead.
 
-### 1. Prepare the existing repository
+### 1. Move files to your existing repository
 
-Save any current work in a commit or another appropriate backup before changing
-tooling. From your existing repository, create a dedicated adoption branch:
+Create a new branch:
 
 ```bash
 cd existing-drupal-project
-git status --short
-git switch -c chore/adopt-openspec
+git switch -c feature/adopt-openspec
 ```
 
-Replace `existing-drupal-project` with your repository's path. For a complete
-Drupal site, work from its Git root, which may be above the Drupal document root
-such as `web/` or `docroot/`. For a standalone custom module or theme, use that
-component's repository root.
+Replace `existing-drupal-project` with your repository's path.
+
+Copy the applicable files and guidance from this repository into the root of
+your Drupal project.
+
+The existing project repository must not contain a previous OpenSpec setup.
+Therefore, none of the following files or directories should already exist:
+
+- `AGENTS.md`
+- `openspec/`
+- `.github/copilot-instructions.md`
+- `.agents/`
 
 ### 2. Initialize OpenSpec and add the shared guidance
 
-These instructions assume the existing Drupal project has no OpenSpec files.
-Initialize OpenSpec from the project root selected in step 1; do not copy this
-base's OpenSpec directory or Git metadata into the project.
-
 Install the CLI as described in [Prerequisites](#prerequisites), if needed.
-Before initialization, save any customized assistant instruction files.
-Initialization creates the OpenSpec scaffolding and may add or update generated
-assistant files.
 
 Run initialization from the project root. Select your assistant interactively,
 or use one of the explicit commands in
@@ -182,25 +168,12 @@ git status --short
 git diff
 ```
 
-The command creates `openspec/config.yaml`. Adapt it to record the actual
+Adapt `openspec/config.yaml` it to record the actual
 project type (custom module, custom theme, or complete Drupal project),
 supported Drupal versions, scope, and project-specific constraints. Add the
 reusable Drupal standards, documentation, security, testing, and translation
 catalog guidance from this base's configuration; do not replace the generated
 configuration wholesale.
-
-Add or merge the applicable content from this base's
-[`AGENTS.md`](AGENTS.md) and
-[`.github/copilot-instructions.md`](.github/copilot-instructions.md) into the
-project's assistant instruction files. Preserve any project-specific guidance
-already in those files, and keep the OpenSpec configuration as the source of
-detailed shared rules rather than duplicating them.
-
-Add the relevant parts of this guide to the project's README without replacing
-its installation, deployment, or maintenance instructions. Review all generated
-and modified files, resolve conflicting guidance, and reload the assistant if
-needed. Keep the existing Drupal code, dependencies, configuration, and test
-setup intact. Do not use `--force`.
 
 ### 3. Generate the initial specifications for the existing Drupal project
 
