@@ -163,9 +163,9 @@ component's repository root.
 
 Use the files in this base as references:
 
-- If the project has no OpenSpec configuration, add
-  [`openspec/config.yaml`](openspec/config.yaml) and adapt it to the existing
-  project.
+- If the project has no OpenSpec root, do not create its directories or
+  configuration manually. Initialize it in step 3, then merge the relevant
+  guidance from this base into the generated `openspec/config.yaml`.
 - If an OpenSpec configuration already exists, merge the relevant guidance into
   it. Preserve its schema, project-specific rules, existing specifications, and
   active changes.
@@ -191,7 +191,14 @@ Install the CLI as described in [Prerequisites](#prerequisites), if needed.
 Before initialization, back up customized assistant files and legacy OpenSpec
 instructions: initialization can migrate or remove older generated files.
 
-Run the interactive setup and select GitHub Copilot or your preferred assistant:
+Run initialization from the project root selected in step 1. If this project has
+no OpenSpec root, initialization creates its scaffolding and configuration;
+adapt the generated `openspec/config.yaml` with the shared guidance from this
+base. If the project already uses OpenSpec, preserve its existing configuration
+and specifications.
+
+Select your assistant interactively, or use one of the explicit commands in
+[coding assistant integrations](#coding-assistant-integrations):
 
 ```bash
 openspec init --scope project
@@ -210,30 +217,132 @@ reload the assistant if needed. Keep the existing Drupal code, dependencies,
 configuration, and test setup intact. Do not use `--force` to resolve integration
 conflicts.
 
-### 4. Establish a baseline and adopt incrementally
+### 4. Generate the initial specifications for an existing custom module
 
-Use `/openspec-explore` in the assistant chat to inspect the existing behavior
-and identify which capabilities need specifications first. Existing code does
-not automatically become an approved specification.
+When adopting OpenSpec in an existing custom module, document its current
+behavior before planning new functionality. Open the OpenSpec project root as
+the workspace in an AI coding assistant that can inspect the repository. Use
+its **Agent** mode, or an equivalent mode that can read project files and create
+files when explicitly asked.
 
-If useful, start a documentation-focused change in the assistant chat:
+For a standalone module repository, the OpenSpec project root is normally the
+module root, so set `MODULE_PATH` to `.` in the prompts below. If the module is
+inside a complete Drupal site or monorepo, keep the workspace at the repository
+root and set `MODULE_PATH` to the module's path relative to that root (for
+example, `web/modules/custom/example_module`). This keeps `openspec/specs/` at
+the same root used by the CLI and prevents the assistant from treating the
+entire site as the module.
+
+Use the custom module's `README.md`, if present, as supporting context. The
+source code remains the source of truth. Keep analysis scoped to the custom
+module; do not treat Drupal core, contributed modules, dependencies, or
+generated files as part of its implementation. The prompts work with any
+compatible coding assistant.
+
+#### 4.1 Analyze and approve the capability structure
+
+First ask the assistant to identify the module's existing capabilities without
+creating or modifying files:
 
 ```text
-/openspec-propose document-existing-behavior
+Analyze the existing custom Drupal module at MODULE_PATH in this workspace. Use
+MODULE_PATH/README.md, if present, and inspect the module's actual source code.
+
+Identify its current functional capabilities and group them into cohesive
+domains suitable for separate OpenSpec specifications.
+
+Requirements:
+- Treat MODULE_PATH as the module root. Scope the analysis to files owned by
+  this custom module. Do not include Drupal core, contributed modules,
+  dependencies, generated code, or unrelated site features as module
+  capabilities.
+- Treat the module's source code as the source of truth. Use
+  MODULE_PATH/README.md and other project documentation only as supporting
+  context.
+- Distinguish confirmed behavior from assumptions or behavior that cannot be
+  verified.
+- Identify relevant business rules, routes, permissions and access checks,
+  input validation, configuration, translations, and error conditions.
+- For each proposed capability, cite paths relative to MODULE_PATH and relevant
+  functions, classes, hooks, plugins, or other symbols that demonstrate it.
+- Group related behavior into the smallest practical set of cohesive
+  specifications; avoid duplicate or overly broad capabilities.
+- Do not propose improvements, refactoring, or behavior that is not implemented.
+- Do not create, edit, or delete any files.
+
+Return a proposed directory structure with one
+openspec/specs/<capability>/spec.md per capability. For each, explain its scope
+and list the source evidence and any unresolved questions. The openspec/
+directory is at the workspace root, outside MODULE_PATH when MODULE_PATH is a
+subdirectory.
+
+Wait for my approval before creating or modifying any files.
 ```
 
-Ask the assistant to document verified current behavior for a bounded capability,
-without changing runtime behavior. Review the requirements against the code and
-available tests, distinguish known facts from assumptions, and complete the
-[change workflow](#working-on-a-change) before archiving the baseline.
+Review the proposed capability boundaries and directory names. Correct omissions
+or overlaps, resolve important questions, and explicitly approve the structure
+before asking the assistant to write specs.
+
+#### 4.2 Create the approved specifications
+
+Only after approving the proposed structure, ask the assistant to create the
+initial specification files directly under `openspec/specs/`:
+
+```text
+Using the approved capability structure from the previous step, create or update
+the initial OpenSpec specification files under openspec/specs/. Create one
+spec.md file for each approved capability, using its approved directory path.
+
+Requirements:
+- Treat MODULE_PATH as the module root and re-read the relevant source code
+  before documenting each capability.
+- Document only behavior currently implemented in this custom module. Treat
+  source code as authoritative and MODULE_PATH/README.md, if present, as
+  supporting context.
+- Follow the OpenSpec spec.md format: use a Requirements section, named
+  Requirement headings, and named Scenario headings.
+- Write requirements as testable statements using SHALL. Write scenarios with
+  explicit GIVEN, WHEN, and THEN conditions.
+- Cover relevant permissions and access checks, validation rules, configuration,
+  translations, and error conditions only when confirmed by the implementation.
+- Do not invent behavior or silently turn assumptions into requirements. List
+  anything that cannot be verified in your final report instead.
+- Create or edit files only under openspec/specs/. Do not modify application
+  code, OpenSpec configuration, change artifacts, or other files.
+- Write all specification content in English.
+- If MODULE_PATH is a subdirectory of the workspace, do not create OpenSpec
+  files inside MODULE_PATH.
+
+This is a documentation-only task. Preserve the module's existing behavior.
+Before finishing, report the files created or updated, any behavior that could
+not be confirmed, and confirm that no files outside openspec/specs/ were changed.
+```
+
+Creating these initial specs directly is appropriate because they record
+verified existing behavior; they do not propose a functional change. Review
+each new or updated file against its source evidence. `git diff` shows changes
+to tracked files but not new untracked specs, so inspect their contents directly
+as well:
+
+```bash
+openspec validate --specs --strict
+git status --short
+git diff -- openspec/specs
+```
+
+If the project already has a specification for a capability, have the assistant
+review and update it instead of creating a duplicate. For an existing theme or a
+complete Drupal site, adapt the scope and prompts to the relevant project
+components, and document only behavior verified in their source.
 
 You do not need to specify the entire application before using OpenSpec. Adopt
-it capability by capability, then use a separate change for each new feature,
-significant fix, or architectural update.
+it capability by capability, then use a separate change and the
+[change workflow](#working-on-a-change) for each new feature, significant fix,
+or architectural update.
 
 Check the custom modules and themes maintained by the project for missing or
 outdated `translations/<machine_name>.pot` files. Include any required catalog
-creation or synchronization in the adoption tasks; do not modify Drupal core or
+creation or synchronization in the relevant work; do not modify Drupal core or
 third-party extensions to satisfy this base's rules.
 
 ## Coding assistant integrations
