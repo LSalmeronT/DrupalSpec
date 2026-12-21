@@ -440,20 +440,6 @@ openspec --help
 Run commands referring to `add-editorial-workflow` only while that change exists
 as an active change. Replace the example name with your own.
 
-## Updating OpenSpec
-
-If installed through npm, upgrade the CLI and refresh the assistant skills:
-
-```bash
-npm install -g @fission-ai/openspec@latest
-openspec update --dry-run
-openspec update
-```
-
-Review the preview before applying the update, then review the generated files.
-Refreshing skills is different from changing the project's functional
-requirements.
-
 ## Further reading
 
 - [Official documentation](https://openspec.dev/docs)
