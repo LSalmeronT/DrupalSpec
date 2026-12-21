@@ -145,6 +145,8 @@ Replace `existing-drupal-project` with your repository's path.
 Copy the applicable files and guidance from this repository into the root of
 your Drupal project.
 
+El archivo README.md (actual) no debe ser copiado al proyecto existente, ya que si es habitual que exista uno especifico del proyecto, y este, además, se usara para obtener contexto de la aplicación existente en pasos posteriores.
+
 The existing project repository must not contain a previous OpenSpec setup.
 Therefore, none of the following files or directories should already exist:
 
@@ -183,27 +185,12 @@ the workspace in an AI coding assistant that can inspect the repository. Use
 its **Agent** mode, or an equivalent mode that can read project files and create
 files when explicitly asked.
 
-Set `TARGET_PATH` to the path, relative to the OpenSpec project root, that
-defines the analysis scope:
-
-- Use `.` for a standalone custom module or theme repository, or for a complete
-  Drupal project when documenting the whole project.
-- In a Drupal site or monorepo, use a relative path such as
-  `web/modules/custom/example_module` or `web/themes/custom/example_theme` to
-  document one component.
-
-Keep the workspace and OpenSpec root at the repository root. Store the temporary
-`CONTEXT.md` at this project root, alongside `openspec/`. Use the root
-`README.md` as supporting context; when `TARGET_PATH` is a subdirectory, also
-consult its `README.md` if present. In every case, source code is the source of
-truth. The prompts work with any compatible coding assistant.
-
 Run the following steps in order. Review the temporary context before deriving
 capabilities, approve the capability structure before generating specs, and
 remove the temporary context only after reviewing and validating the specs.
-Before starting, check whether `CONTEXT.md` already exists at the OpenSpec
-project root. Do not overwrite or delete a pre-existing file; resolve the name
-conflict first.
+
+Before starting, make sure that no `CONTEXT.md` file exists in the project
+root.
 
 #### 3.1 Create a temporary implementation context
 
@@ -213,12 +200,11 @@ OpenSpec project root. This temporary file helps organize the analysis; it is
 not an OpenSpec specification and should not be committed.
 
 ```text
-Analyze the existing Drupal implementation within TARGET_PATH in this workspace
+Analyze the existing Drupal implementation in this workspace
 and create a temporary CONTEXT.md at the OpenSpec project root.
 
 Inspect first-party code, project-owned configuration, assets, tests, and
-documentation relevant to TARGET_PATH. Read the project-root README.md and, if
-TARGET_PATH is a subdirectory, its README.md when present. Exclude Drupal core,
+documentation relevant. Read the project-root README.md. Exclude Drupal core,
 third-party code, vendor dependencies, generated code, and unrelated project
 areas from the analysis. Describe relevant integrations with dependencies
 without treating their internal implementation as project-owned behavior.
@@ -259,11 +245,11 @@ sure important uncertainties remain clearly marked before continuing.
 #### 3.2 Analyze and approve the capability structure
 
 Using the reviewed context as an index, ask the assistant to identify the
-existing capabilities within `TARGET_PATH`. It must still check the source code
+existing capabilities. It must still check the source code
 and must not create or modify files during this step:
 
 ```text
-Analyze the existing Drupal implementation within TARGET_PATH in this workspace.
+Analyze the existing Drupal implementation in this workspace.
 Use the project-root CONTEXT.md as an analysis aid and relevant README.md files
 as supporting documentation. Verify findings against the actual source code.
 
@@ -271,8 +257,6 @@ Identify current functional capabilities and group them into cohesive domains
 suitable for separate OpenSpec specifications.
 
 Requirements:
-- Scope the analysis to TARGET_PATH. If it is a component inside a larger site,
-  do not include unrelated site features as capabilities.
 - Treat project-owned source code as the source of truth. Do not treat Drupal
   core, third-party modules, vendor dependencies, or generated code as
   project-owned behavior.
